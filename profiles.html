@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্যাচ প্রোফাইল</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f3; padding: 20px; }
+        .card-container { display: flex; flex-direction: column; gap: 20px; max-width: 600px; margin: auto; }
+        .card { border: 1px solid #ddd; padding: 30px; border-radius: 20px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+        .btn { background: #007bff; color: white; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+        
+        /* হোম পেজ বাটনের স্টাইল */
+        .home-btn { display: block; text-align: center; background: #333; color: white; padding: 15px; border-radius: 10px; text-decoration: none; max-width: 600px; margin: 30px auto; font-weight: bold; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 85%; max-width: 400px; }
+        .close-btn { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 10px; width: 100%; margin-top: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card-container" id="container"></div>
+
+<a href="index.html" class="home-btn">← মূল হোম পেজে ফিরে যান</a>
+
+<div id="modal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h2 id="m-name" style="text-align:center"></h2>
+        <p><b>কলেজ:</b> <span id="m-college"></span></p>
+        <p><b>সেশন:</b> <span id="m-session"></span></p>
+        <p><b>রক্তের গ্রুপ:</b> <span id="m-blood"></span></p>
+        <p><b>হোয়াটসঅ্যাপ:</b> <a id="m-phone" href="#" target="_blank"></a></p>
+        <p><b>জেলা:</b> <span id="m-dist"></span></p>
+        <button class="close-btn" onclick="closeModal()">বন্ধ করুন</button>
+    </div>
+</div>
+
+<script>
+const data = [
+    { name: "মো: সোহান", roll: "110", blood: "O+", college: "Dhaka College", session: "2024", phone: "01936713274", dist: "Meherpur" },
+    { name: "মারুফা ইসলাম", roll: "86", blood: "B+", college: "Abdul kadir mollah city college", session: "2024", phone: "01522123797", dist: "Narsingdi" },
+    { name: "মোছাঃ জিন্নাত আরা জীম", roll: "111", blood: "AB+", college: "Govt begum rokeya college,rangpur", session: "2024", phone: "01751435434", dist: "Kurigram" },
+    { name: "মো: সজীব মাহমুদ", roll: "115", blood: "O+", college: "Sirajganj Govt College", session: "2024", phone: "01751831033", dist: "Sirajganj" },
+    { name: "মাহমুদুল তামিম", roll: "109", blood: "B+", college: "Govt. Hatem Ali College, Barishal", session: "2024", phone: "01887410054", dist: "Barishal" },
+    { name: "যুবরাজ দেব নাথ", roll: "123", blood: "O+", college: "Hazera Taju Degree college", session: "2024", phone: "01886531158", dist: "Chattogram" },
+    { name: "উম্মে ফাতেমা তুজ জহুরা", roll: "73", blood: "AB+", college: "Kushtia govt college", session: "2025", phone: "01991941172", dist: "Kushtia" },
+    { name: "নুসরাত জাহান", roll: "91", blood: "A+", college: "Narayanganj govt mohila college", session: "2024", phone: "01866710512", dist: "Chandpur" },
+    { name: "মীম আক্তার", roll: "105", blood: "O+", college: "Govt.Gurudayal College, Kishoreganj", session: "2024", phone: "01931205420", dist: "Kishoreganj" },
+    { name: "মাইশা নুজহাত", roll: "42", blood: "B+", college: "Bhurungamari Government College", session: "2025", phone: "01577419261", dist: "Kurigram" },
+    { name: "আজরাফ মাহমুদ আবির", roll: "83", blood: "O+", college: "Government city college, Chittagong", session: "2024", phone: "01878703057", dist: "Cox’sbazar" },
+    { name: "স্বর্না সিনহা", roll: "52", blood: "AB+", college: "Suja Memorial College", session: "2024", phone: "01772272990", dist: "Moulvibazar" },
+    { name: "শাইমা আক্তার সীমা", roll: "90", blood: "A-", college: "Rajuk Uttara Model College", session: "2024", phone: "01861940933", dist: "Mymensingh" },
+    { name: "ফারিয়া সিদ্দিকা ঊর্মি", roll: "97", blood: "O-", college: "Dr.Mahbubur Rahman Molla College, Dhaka", session: "2024", phone: "01727572995", dist: "Cumilla" },
+    { name: "মোহাম্মদ নাজমুছ সাকিব", roll: "59", blood: "O+", college: "Comilla Victoria Govt. College", session: "2025", phone: "01805106250", dist: "Cumilla" },
+    { name: "মো: কায়েশ", roll: "95", blood: "O+", college: "Panchkandi degree collage", session: "2025", phone: "01407757685", dist: "Narsingdi" },
+    { name: "ফারিয়া তুন নুর", roll: "119", blood: "O+", college: "Government city College", session: "2024", phone: "01576916560", dist: "Cumilla" },
+    { name: "মোসাঃ সানজিদা সুলতানা খান বর্ষা", roll: "65", blood: "B+", college: "Rajshahi Govt. City College", session: "2025", phone: "01758355055", dist: "Chapainawabganj" },
+    { name: "সৈয়দ তাহসীন হোসেন", roll: "98", blood: "A+", college: "Biam model school and college", session: "2024", phone: "01745813964", dist: "Bogra" },
+    { name: "খাদিজা আলম মীম", roll: "108", blood: "A+", college: "Lalmohan Hamim Residential School and College", session: "2024", phone: "01747101503", dist: "Bhola" },
+    { name: "তাসফিয়া তাবাসসুম", roll: "106", blood: "B+", college: "Cumilla Victoria Government College", session: "2024", phone: "01537464698", dist: "Cumilla" },
+    { name: "মাহিয়া মাহাবীন রাইসা", roll: "79", blood: "O+", college: "Cantonment public school and college,saidpur", session: "2024", phone: "01310860080", dist: "Rangpur" },
+    { name: "লামিশা জাহান সেমি", roll: "56", blood: "AB+", college: "Udayan Uchcha Madhyamik Bidyalaya", session: "2024", phone: "01842355707", dist: "Chandpur" },
+    { name: "মোঃ রাফসান ইসলাম", roll: "126", blood: "AB+", college: "KGC", session: "2024", phone: "01745207159", dist: "DINAJPUR" },
+    { name: "রমা রানী মহন্ত", roll: "20", blood: "A+", college: "Rangpur Government College", session: "2025", phone: "01869072576", dist: "Rangpur" },
+    { name: "রেহনুমা তারাননুম তানিশা", roll: "125", blood: "O+", college: "Feni Government College", session: "2024", phone: "01828019872", dist: "Noakhali" },
+    { name: "Umme Salma", roll: "70", blood: "AB+", college: "BAF Shaheen College Kurmitola", session: "2025", phone: "01752025984", dist: "Shariatpur" },
+    { name: "আল মাহমুদ হাসান", roll: "112", blood: "A+", college: "Govt. Rajendra College, Faridpur", session: "2024", phone: "01343526191", dist: "Gopalganj" },
+    { name: "মো:শাখাওয়াত হোসেন অপু", roll: "103", blood: "A+", college: "Gurudayal Govt College, Kishoreganj", session: "2024", phone: "01964332605", dist: "Kishoreganj" },
+    { name: "পিপাসা মিত্র", roll: "113", blood: "B+", college: "Khulna Govt girl's College", session: "2024", phone: "01834757635", dist: "Satkhira" },
+    { name: "নুসরাত জাহান নীতি", roll: "118", blood: "B+", college: "Chuadanga Govt College", session: "2024", phone: "01794382088", dist: "Chuadanga" },
+    { name: "কাজী জারিন তাসনিম", roll: "114", blood: "A+", college: "Sabujbagh govt college Dhaka", session: "2024", phone: "01345301245", dist: "Pabna" },
+    { name: "সাদিয়া বিনতে হাসান", roll: "120", blood: "A+", college: "Comilla Victoria government College", session: "2024", phone: "01604876110", dist: "Cumilla" },
+    { name: "ফারিয়া আক্তার সুচি", roll: "78", blood: "A+", college: "Noakhali Government College", session: "2024", phone: "01316520104", dist: "Noakhali" },
+    { name: "এস.এম. তাশিদ ইসলাম", roll: "124", blood: "B+", college: "BIAM LABORATORY SCHOOL AND COLLEGE,Bogura", session: "2024", phone: "01709117762", dist: "Bogura" },
+    { name: "জান্নাতুল ফেরদৌস", roll: "104", blood: "B+", college: "Comilla Victoria Govt. College", session: "2025", phone: "01805722284", dist: "Cumilla" },
+    { name: "আয়শা আরিফা সিনথিয়া", roll: "84", blood: "O+", college: "Bogura Government College", session: "2024", phone: "01750595675", dist: "Bogura" },
+    { name: "অন্তর কুমার", roll: "121", blood: "O+", college: "Mokbular Rahman Govt. College", session: "2024", phone: "01797675743", dist: "Panchagarh" },
+    { name: "ছাদিয়া শশী", roll: "69", blood: "A+", college: "Gazipur Cantonment College", session: "2025", phone: "01326895168", dist: "Bhola" },
+    { name: "মোছা: মিতু খাতুন", roll: "71", blood: "A-", college: "Kushtia Government College", session: "2025", phone: "01957662433", dist: "Kushtia" },
+    { name: "ফারিয়া রহমান", roll: "107", blood: "AB+", college: "Narsingdi Govt. College", session: "2024", phone: "01331089012", dist: "Narsingdi" },
+    { name: "তিসা খানম", roll: "5502", blood: "O+", college: "Govt.M.M City College Khulna", session: "2025", phone: "01611085628", dist: "Khulna" }
+ 
+];
+
+const container = document.getElementById('container');
+data.forEach((s, i) => {
+    container.innerHTML += `
+        <div class="card">
+            <h3>${s.name}</h3>
+            <p>রোল: ${s.roll} | রক্ত: ${s.blood}</p>
+            <button class="btn" onclick="showDetails(${i})">বিস্তারিত দেখুন</button>
+        </div>
+    `;
+});
+
+function showDetails(i) {
+    const s = data[i];
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('m-name').innerText = s.name;
+    document.getElementById('m-college').innerText = s.college;
+    document.getElementById('m-session').innerText = s.session;
+    document.getElementById('m-blood').innerText = s.blood;
+    const phone = document.getElementById('m-phone');
+    phone.innerText = s.phone;
+    phone.href = "https://wa.me/88" + s.phone;
+    document.getElementById('m-dist').innerText = s.dist;
+}
+
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+}
+</script>
+</body>
+</html>

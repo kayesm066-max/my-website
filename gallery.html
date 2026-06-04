@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্যাচ গ্যালারি</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f3; padding: 20px; text-align: center; }
+        .filter-buttons { margin-bottom: 25px; }
+        .filter-btn { padding: 10px 15px; margin: 5px; cursor: pointer; border: none; border-radius: 8px; background: #28a745; color: white; font-weight: bold; transition: 0.3s; }
+        .filter-btn:hover { background: #218838; }
+        
+        .gallery-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; max-width: 900px; margin: auto; }
+        
+        /* ছবির কার্ড ডিজাইন */
+        .card { border: 1px solid #ddd; padding: 5px; border-radius: 15px; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); cursor: pointer; }
+        .card img { width: 100%; border-radius: 10px; height: 180px; object-fit: cover; display: block; transition: 0.3s; }
+        .card img:hover { opacity: 0.8; }
+        
+        /* বড় করে ছবি দেখার মোডাল (Lightbox) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); }
+        .modal-content { margin: auto; display: block; max-width: 85%; max-height: 85%; margin-top: 50px; border-radius: 10px; }
+        
+        .home-btn { display: block; margin: 40px auto; background: #333; color: white; padding: 15px; text-decoration: none; border-radius: 10px; font-weight: bold; max-width: 300px; }
+    </style>
+</head>
+<body>
+
+<h1>🖼 ব্যাচ গ্যালারি</h1>
+
+<div class="filter-buttons">
+    <button class="filter-btn" onclick="filterGallery('all')">সব ছবি</button>
+    <button class="filter-btn" onclick="filterGallery('1st')">১ম বছর</button>
+    <button class="filter-btn" onclick="filterGallery('2nd')">২য় বছর</button>
+    <button class="filter-btn" onclick="filterGallery('3rd')">৩য় বছর</button>
+    <button class="filter-btn" onclick="filterGallery('4th')">৪র্থ বছর</button>
+    <button class="filter-btn" onclick="filterGallery('5th')">৫ম বছর</button>
+    <button class="filter-btn" onclick="filterGallery('intern')">ইন্টার্নশিপ</button>
+</div>
+
+<div class="gallery-container" id="gallery">
+    <div class="card"><img src="1st-2.jpg" onclick="openModal(this.src)"></div>
+    <div class="card"><img src="1st-4.jpg" onclick="openModal(this.src)"></div>
+    <div class="card"><img src="intern-1.jpg" onclick="openModal(this.src)"></div>
+</div>
+
+<div id="imageModal" class="modal" onclick="this.style.display='none'">
+    <img class="modal-content" id="fullImage">
+</div>
+
+<a href="index.html" class="home-btn">← মূল হোম পেজে ফিরে যান</a>
+
+<script>
+    // ফিল্টার ফাংশন
+    function filterGallery(year) {
+        let cards = document.querySelectorAll(".card");
+        cards.forEach(card => {
+            let imgName = card.querySelector("img").src; 
+            let fileName = imgName.split('/').pop(); 
+            
+            if (year === 'all' || fileName.startsWith(year)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    }
+
+    // ছবি বড় করার ফাংশন
+    function openModal(src) {
+        document.getElementById('fullImage').src = src;
+        document.getElementById('imageModal').style.display = "block";
+    }
+</script>
+
+</body>
+</html>
